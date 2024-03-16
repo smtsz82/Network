@@ -1,5 +1,30 @@
 {% extends "network/layout.html" %}
 
 {% block body %}
-    TODO
+    <h2>All posts</h2>
+    <div class="post_container">
+        {% if request.user.is_authenticated %}
+            <div id="new_post">
+                <form method="post" action = "{% url 'index' %}">
+                    {% csrf_token %}
+                    <h3>New post</h3>
+                    <textarea name="post_content" cols="5" rows="3" placeholder="What's happening" class="post_content form-control"></textarea><br>
+                    <input type="submit" value="Post" class="btn btn-primary">
+                </form>
+            </div>
+        {% endif %}
+        {% for post in posts %}
+            <div class="post">
+                <h4>{{ post.poster.username }}</h4>
+                {% if request.user.id == post.poster.id %}
+                    <a href="#">Edit</a>
+                {% endif %}
+                <div class="post_content_container">
+                    {{ post.content }}
+                </div>
+                <span class="small_font">{{ post.creation_datetime }}</span>
+                Likes: {{ post.likes }}
+            </div>
+        {% endfor %}
+    </div>
 {% endblock %}

@@ -3,12 +3,18 @@ from django.db import IntegrityError
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
-
-from .models import User
+import datetime
+from .models import User, Post
 
 
 def index(request):
-    return render(request, "network/index.html")
+    if request.method == "POST":
+        post_content = request.POST["post_content"]
+        new_post = Post(poster=request.user, content=post_content, creation_datetime=datetime.datetime.now(), likes=0)
+        new_post.save()
+    return render(request, "network/index.html", {
+        "posts": Post.objects.all().order_by("creation_datetime").reverse()
+    })
 
 
 def login_view(request):
