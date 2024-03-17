@@ -3,7 +3,8 @@ from django.db import models
 
 
 class User(AbstractUser):
-    pass
+    follows = models.IntegerField()
+    following = models.IntegerField()
 
 class Post(models.Model):
     # User who posted the post

@@ -4,6 +4,7 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
 import datetime
+from django.shortcuts import get_object_or_404
 from .models import User, Post
 
 
@@ -67,3 +68,11 @@ def register(request):
         return HttpResponseRedirect(reverse("index"))
     else:
         return render(request, "network/register.html")
+
+
+def profile_page(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    return render(request, "network/profile_page.html", {
+        "posts": Post.objects.filter(poster=user).order_by("creation_datetime").reverse(),
+        "user": user
+    })
