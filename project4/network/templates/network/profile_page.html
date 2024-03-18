@@ -9,7 +9,7 @@
                 <h5>Follows: {{ user.follows }}</h5>
                 <h5>Followers: {{ user.following }}</h5>
                 {% if request.user.id != user.id%}
-                    <button class="btn btn-primary">Follow</button>
+                    <button class="btn btn-primary" onclick="hello();" id="follow_btn">Follow</button>
                 {% endif %}
             </div>
         </div>

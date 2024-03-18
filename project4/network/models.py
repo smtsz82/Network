@@ -5,6 +5,7 @@ from django.db import models
 class User(AbstractUser):
     follows = models.IntegerField()
     following = models.IntegerField()
+    followers = models.CharField(max_length=10000)
 
 class Post(models.Model):
     # User who posted the post
