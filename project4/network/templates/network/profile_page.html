@@ -3,13 +3,52 @@
     {{ user.username }}
 {% endblock %}
 {% block body %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            follow_button = document.getElementById("follow_btn");
+            followers = document.getElementById("followers");
+            follows = document.getElementById("follows");
+
+            async function assign_text(button) {
+                const response = await fetch(`network/get_user_info/${button.dataset.user_id}`);
+                const data = await response.json();
+                followers.innerHTML = `Followers: ${data.followers}`;
+                follows.innerHTML = `Follows: ${data.follows}`;
+                if (data.message === "yes") {
+                    button.innerHTML = "Unfollow";
+                } else {
+                    button.innerHTML = "Follow";
+                }
+                console.log(data);
+            }
+
+            async function follow_unfollow(action, user_id) {
+                const csrftoken = getCookie('csrftoken');
+                await fetch(`network/${action}/${user_id}`, {
+                    method: 'POST',
+                    headers: { "X-CSRFToken": csrftoken }
+                });
+            }
+
+            async function handleFollowButtonClick() {
+                await follow_unfollow(follow_button.innerHTML, follow_button.dataset.user_id);
+                await assign_text(follow_button);
+                console.log(follow_button.innerHTML);
+            }
+
+            assign_text(follow_button);
+            follow_button.onclick = handleFollowButtonClick;
+        });
+    </script>
         <div class="center">
             <div class="profile_info">
                 <h4>{{ user.username }}</h4>
-                <h5>Follows: {{ user.follows }}</h5>
-                <h5>Followers: {{ user.following }}</h5>
+                <h5 id="follows"></h5>
+                <h5 id="followers"></h5>
                 {% if request.user.id != user.id%}
-                    <button class="btn btn-primary" onclick="hello();" id="follow_btn">Follow</button>
+                    <button class="btn btn-primary"  id="follow_btn" data-user_id="{{ user.id }}"></button>
+                {% else %}
+                     <button id="follow_btn" data-user_id="{{ user.id }}" hidden="hidden"></button>
                 {% endif %}
             </div>
         </div>

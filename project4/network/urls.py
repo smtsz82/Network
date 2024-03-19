@@ -11,6 +11,8 @@ urlpatterns = [
     path("<int:user_id>", views.profile_page, name="profile_page"),
 
     # Api routes
+    # route for checking if logged in user follows a user with id of user_id
+    path("network/get_user_info/<int:user_id>", views.get_user_info, name="get_user_info"),
     # action is either follow or unfollow
-    path("network/<str:action>/<int:user_id>")
+    path("network/<str:follow_action>/<int:user_id>", views.follow, name="follow")
 ]
