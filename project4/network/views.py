@@ -84,12 +84,14 @@ def follow(request, follow_action, user_id):
     if request.method == "POST":
         user = User.objects.get(id=user_id)
         logged_in_user = User.objects.get(id=request.user.id)
+        # If action is follow add user to logged_in followed_users and increment user following and logged in user follows
         if follow_action == "Follow":
             user.following += 1
             logged_in_user.followed_users += f"{user.username},"
             logged_in_user.follows += 1
+        # Do exactly the same thing but decrement and remove from followed_users
         else:
-            # If logged in user unfollows given user remove him from followers list
+            # If logged_in user unfollows given user remove him from followers list
             user.following -= 1
             followed_users = logged_in_user.followed_users.split(",").remove(user.username)
             logged_in_user.followed_users = ",".join(followed_users) if followed_users else ""
@@ -100,6 +102,7 @@ def follow(request, follow_action, user_id):
 @login_required
 def get_user_info(request, user_id):
     user = User.objects.get(id=user_id)
+    # Messeage is yes if given user is in followed_users of logged in user
     response = {"followers": user.following, "follows": user.follows, "message": "no"}
     if User.objects.get(id=user_id).username in request.user.followed_users.split(","):
         response["message"] = "yes"
