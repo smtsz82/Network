@@ -61,7 +61,7 @@ def register(request):
 
         # Attempt to create new user
         try:
-            user = User(username=username, email=email, password=password, follows=0, following=0, followed_users="")
+            user = User.objects.create_user(username, email, password, follows=0, following=0, followed_users="")
             user.save()
         except IntegrityError:
             return render(request, "network/register.html", {
@@ -93,18 +93,18 @@ def follow(request, follow_action, user_id):
         else:
             # If logged_in user unfollows given user remove him from followers list
             user.following -= 1
-            followed_users = logged_in_user.followed_users.split(",").remove(user.username)
+            followed_users = logged_in_user.followed_users.split(",")
+            followed_users.remove(user.username)
             logged_in_user.followed_users = ",".join(followed_users) if followed_users else ""
             logged_in_user.follows -= 1
         logged_in_user.save()
         user.save()
     return HttpResponse(status=204)
-@login_required
 def get_user_info(request, user_id):
     user = User.objects.get(id=user_id)
     # Messeage is yes if given user is in followed_users of logged in user
     response = {"followers": user.following, "follows": user.follows, "message": "no"}
-    if User.objects.get(id=user_id).username in request.user.followed_users.split(","):
-        response["message"] = "yes"
-        return JsonResponse(response, status=201)
+    if request.user.is_authenticated:
+        if User.objects.get(id=user_id).username in request.user.followed_users.split(","):
+            response["message"] = "yes"
     return JsonResponse(response, status=201)

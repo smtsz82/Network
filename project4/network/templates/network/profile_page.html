@@ -45,7 +45,7 @@
                 <h4>{{ user.username }}</h4>
                 <h5 id="follows"></h5>
                 <h5 id="followers"></h5>
-                {% if request.user.id != user.id%}
+                {% if request.user.id != user.id and request.user.is_authenticated %}
                     <button class="btn btn-primary"  id="follow_btn" data-user_id="{{ user.id }}"></button>
                 {% else %}
                      <button id="follow_btn" data-user_id="{{ user.id }}" hidden="hidden"></button>
