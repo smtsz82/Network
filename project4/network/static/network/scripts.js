@@ -13,3 +13,39 @@ function getCookie(name) {
     }
     return cookieValue;
 }
+// Pagination funcionality
+
+document.addEventListener("DOMContentLoaded", function(){
+    // Paginator page number eventlisteners
+    pages = document.querySelectorAll(".page_num");
+    pages.forEach(page => {
+        page.onclick = function() {
+            clear_page_selection();
+            this.dataset.active = "yes";
+            change_color();
+            console.log("Kilklem se ", this.dataset.page_num)
+        }
+    })
+
+    change_color();
+})
+
+function change_color(){
+    document.querySelectorAll(".page_num").forEach(page => {
+        console.log(page.dataset.active)
+        if (page.dataset.active == "yes"){
+            page.style.backgroundColor = "#007bff";
+            page.style.color = "#ffffff";
+        }
+        else{
+            page.style.backgroundColor = "white";
+            page.style.color = "#007bff";
+        }
+    })
+}
+
+function clear_page_selection(){
+    document.querySelectorAll(".page_num").forEach(page => {
+        page.dataset.active = "no";
+    })
+}

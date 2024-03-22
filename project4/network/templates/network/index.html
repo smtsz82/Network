@@ -26,5 +26,26 @@
                 Likes: {{ post.likes }}
             </div>
         {% endfor %}
+        <div class="center">
+            <div class="paginator">
+                <div class="paginator_nav">
+                    Previous
+                </div>
+                {% for i in num_posts %}
+                    {% if i == 0 %}
+                        <div class="page_num" data-page_num="{{ i }}" data-active="yes">
+                            {{ i }}
+                        </div>
+                    {% else %}
+                        <div class="page_num" data-page_num="{{ i }}" data-active="no">
+                            {{ i }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+                <div class="paginator_nav">
+                    Next
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}

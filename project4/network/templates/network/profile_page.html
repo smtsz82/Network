@@ -40,6 +40,7 @@
             follow_button.onclick = handleFollowButtonClick;
         });
     </script>
+        <h3>Profile statistics</h3>
         <div class="center">
             <div class="profile_info">
                 <h4>{{ user.username }}</h4>
@@ -52,7 +53,7 @@
                 {% endif %}
             </div>
         </div>
-    <h5>Latest posts from {{ user.username }}</h5>
+    <h3>Latest posts from {{ user.username }}</h3>
     <div class="post_container">
         {% for post in posts %}
             <div class="post">

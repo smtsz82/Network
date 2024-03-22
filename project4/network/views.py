@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.http import JsonResponse
 import json
+from .util import  *
 import datetime
 from django.shortcuts import get_object_or_404
 from .models import User, Post
@@ -16,8 +17,10 @@ def index(request):
         post_content = request.POST["post_content"]
         new_post = Post(poster=request.user, content=post_content, creation_datetime=datetime.datetime.now(), likes=0)
         new_post.save()
+    posts = Post.objects.all().order_by("creation_datetime").reverse()
     return render(request, "network/index.html", {
-        "posts": Post.objects.all().order_by("creation_datetime").reverse()
+        "posts": posts,
+        "num_posts": range(num_page(posts))
     })
 
 
@@ -80,6 +83,19 @@ def profile_page(request, user_id):
         "user": user
     })
 @login_required
+def followed(request):
+    posts = []
+    followed_users = request.user.followed_users.split(",")
+    followed_users.pop()
+    for username in followed_users:
+        user = User.objects.get(username=username)
+        for post in Post.objects.filter(poster=user):
+            posts.append(post)
+    return render(request, "network/followed.html", {
+        "posts": posts
+    })
+
+@login_required
 def follow(request, follow_action, user_id):
     if request.method == "POST":
         user = User.objects.get(id=user_id)
@@ -97,6 +113,7 @@ def follow(request, follow_action, user_id):
             followed_users.remove(user.username)
             logged_in_user.followed_users = ",".join(followed_users) if followed_users else ""
             logged_in_user.follows -= 1
+        # Save made changes
         logged_in_user.save()
         user.save()
     return HttpResponse(status=204)

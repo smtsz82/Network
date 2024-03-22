@@ -9,7 +9,7 @@ urlpatterns = [
     path("logout", views.logout_view, name="logout"),
     path("register", views.register, name="register"),
     path("<int:user_id>", views.profile_page, name="profile_page"),
-
+    path("followed", views.followed, name="followed"),
     # Api routes
     # route for checking if logged in user follows a user with id of user_id
     path("network/get_user_info/<int:user_id>", views.get_user_info, name="get_user_info"),
