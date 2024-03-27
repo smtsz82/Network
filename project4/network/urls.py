@@ -11,6 +11,8 @@ urlpatterns = [
     path("<int:user_id>", views.profile_page, name="profile_page"),
     path("followed", views.followed, name="followed"),
     # Api routes
+    # Route for rendering new page in pagination
+    # path("network/render_page/<int:page_number>", views.render_page, name="render_page"),
     # route for checking if logged in user follows a user with id of user_id
     path("network/get_user_info/<int:user_id>", views.get_user_info, name="get_user_info"),
     # action is either follow or unfollow

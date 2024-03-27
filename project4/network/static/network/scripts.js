@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", function(){
 
 function change_color(){
     document.querySelectorAll(".page_num").forEach(page => {
-        console.log(page.dataset.active)
+
         if (page.dataset.active == "yes"){
             page.style.backgroundColor = "#007bff";
             page.style.color = "#ffffff";
@@ -49,3 +49,12 @@ function clear_page_selection(){
         page.dataset.active = "no";
     })
 }
+
+//function update_page(page_number){
+//    // Given page number send request to render with appropriate poststs
+//    fetch(`network/render_page/${page_number}`)
+//    //.then(response => response.json())
+//    //.then(result => {
+//     //   console.log(result)
+//    //})
+//}

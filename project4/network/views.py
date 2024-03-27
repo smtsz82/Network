@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.http import JsonResponse
 import json
-from .util import  *
+from .util import *
 import datetime
 from django.shortcuts import get_object_or_404
 from .models import User, Post
@@ -125,3 +125,12 @@ def get_user_info(request, user_id):
         if User.objects.get(id=user_id).username in request.user.followed_users.split(","):
             response["message"] = "yes"
     return JsonResponse(response, status=201)
+
+def render_page(request, page_number):
+    posts = Post.objects.all().order_by("creation_datetime").reverse()
+    return render(request, "network/index.html", {
+        "posts": posts,
+        "num_posts": range(num_page(posts))
+    })
+    # return JsonResponse({"dd":f"renderuje strone o numerze {page_number}"})
+
