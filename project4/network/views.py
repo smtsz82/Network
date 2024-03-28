@@ -12,15 +12,23 @@ from django.shortcuts import get_object_or_404
 from .models import User, Post
 
 
-def index(request):
+def index(request, page_number=None):
     if request.method == "POST":
         post_content = request.POST["post_content"]
         new_post = Post(poster=request.user, content=post_content, creation_datetime=datetime.datetime.now(), likes=0)
         new_post.save()
     posts = Post.objects.all().order_by("creation_datetime").reverse()
+    num_posts = range(num_page(posts))
+    # If page nuber wasn't given out assign it to 0
+    if not page_number:
+        page_number = 0
+    posts = assign_posts(posts, page_number)
     return render(request, "network/index.html", {
         "posts": posts,
-        "num_posts": range(num_page(posts))
+        "page_number": page_number,
+        "next": page_number+1,
+        "previous": page_number-1,
+        "num_posts": num_posts
     })
 
 
@@ -76,14 +84,24 @@ def register(request):
         return render(request, "network/register.html")
 
 
-def profile_page(request, user_id):
+def profile_page(request, user_id, page_number=None):
     user = get_object_or_404(User, id=user_id)
+    posts = Post.objects.filter(poster=user).order_by("creation_datetime").reverse()
+    num_posts = range(num_page(posts))
+    # If page nuber wasn't given out assign it to 0
+    if not page_number:
+        page_number = 0
+    posts = assign_posts(posts, page_number)
     return render(request, "network/profile_page.html", {
-        "posts": Post.objects.filter(poster=user).order_by("creation_datetime").reverse(),
-        "user": user
+        "user": user,
+        "posts": posts,
+        "page_number": page_number,
+        "next": page_number + 1,
+        "previous": page_number - 1,
+        "num_posts": num_posts
     })
 @login_required
-def followed(request):
+def followed(request, page_number=None):
     posts = []
     followed_users = request.user.followed_users.split(",")
     followed_users.pop()
@@ -91,8 +109,17 @@ def followed(request):
         user = User.objects.get(username=username)
         for post in Post.objects.filter(poster=user):
             posts.append(post)
+    num_posts = range(num_page(posts))
+    # If page nuber wasn't given out assign it to 0
+    if not page_number:
+        page_number = 0
+    posts = assign_posts(posts, page_number)
     return render(request, "network/followed.html", {
-        "posts": posts
+        "posts": posts,
+        "page_number": page_number,
+        "next": page_number + 1,
+        "previous": page_number - 1,
+        "num_posts": num_posts
     })
 
 @login_required
@@ -125,12 +152,4 @@ def get_user_info(request, user_id):
         if User.objects.get(id=user_id).username in request.user.followed_users.split(","):
             response["message"] = "yes"
     return JsonResponse(response, status=201)
-
-def render_page(request, page_number):
-    posts = Post.objects.all().order_by("creation_datetime").reverse()
-    return render(request, "network/index.html", {
-        "posts": posts,
-        "num_posts": range(num_page(posts))
-    })
-    # return JsonResponse({"dd":f"renderuje strone o numerze {page_number}"})
 

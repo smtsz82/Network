@@ -28,23 +28,43 @@
         {% endfor %}
         <div class="center">
             <div class="paginator">
-                <div class="paginator_nav">
-                    Previous
-                </div>
+                {% if previous >= 0 %}
+                    <a href="{% url 'index' previous %}">
+                        <div class="paginator_nav">
+                            Previous
+                        </div>
+                    </a>
+                {% else %}
+                    <div class="disabled">
+                        Previous
+                    </div>
+                {% endif %}
                 {% for i in num_posts %}
-                    {% if i == 0 %}
-                        <div class="page_num" data-page_num="{{ i }}" data-active="yes">
-                            {{ i }}
-                        </div>
+                    {% if i == page_number %}
+                        <a href="{% url 'index' i %}">
+                            <div class="page_num" data-page_num="{{ i }}" data-active="yes">
+                                {{ i }}
+                            </div>
+                        </a>
                     {% else %}
-                        <div class="page_num" data-page_num="{{ i }}" data-active="no">
-                            {{ i }}
-                        </div>
+                        <a href="{% url 'index' i %}">
+                            <div class="page_num" data-page_num="{{ i }}" data-active="no">
+                                {{ i }}
+                            </div>
+                        </a>
                     {% endif %}
                 {% endfor %}
-                <div class="paginator_nav">
-                    Next
-                </div>
+                {% if next < num_posts|length %}
+                    <a href="{% url 'index' next %}">
+                        <div class="paginator_nav">
+                            Next
+                        </div>
+                    </a>
+                {% else %}
+                    <div class="disabled">
+                        Next
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>

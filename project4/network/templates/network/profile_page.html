@@ -10,7 +10,7 @@
             follows = document.getElementById("follows");
 
             async function assign_text(button) {
-                const response = await fetch(`network/get_user_info/${button.dataset.user_id}`);
+                const response = await fetch(`http://127.0.0.1:8000/network/get_user_info/${button.dataset.user_id}`);
                 const data = await response.json();
                 followers.innerHTML = `Followers: ${data.followers}`;
                 follows.innerHTML = `Follows: ${data.follows}`;
@@ -68,5 +68,46 @@
                 Likes: {{ post.likes }}
             </div>
         {% endfor %}
+        <div class="center">
+            <div class="paginator">
+                {% if previous >= 0 %}
+                    <a href="{% url 'profile_page' user.id previous %}">
+                        <div class="paginator_nav">
+                            Previous
+                        </div>
+                    </a>
+                {% else %}
+                    <div class="disabled">
+                        Previous
+                    </div>
+                {% endif %}
+                {% for i in num_posts %}
+                    {% if i == page_number %}
+                        <a href="{% url 'profile_page' user.id i %}">
+                            <div class="page_num" data-page_num="{{ i }}" data-active="yes">
+                                {{ i }}
+                            </div>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'profile_page' user.id i %}">
+                            <div class="page_num" data-page_num="{{ i }}" data-active="no">
+                                {{ i }}
+                            </div>
+                        </a>
+                    {% endif %}
+                {% endfor %}
+                {% if next < num_posts|length %}
+                    <a href="{% url 'profile_page' user.id next %}">
+                        <div class="paginator_nav">
+                            Next
+                        </div>
+                    </a>
+                {% else %}
+                    <div class="disabled">
+                        Next
+                    </div>
+                {% endif %}
+            </div>
+        </div>
     </div>
 {% endblock %}

@@ -20,7 +20,6 @@ document.addEventListener("DOMContentLoaded", function(){
     pages = document.querySelectorAll(".page_num");
     pages.forEach(page => {
         page.onclick = function() {
-            clear_page_selection();
             this.dataset.active = "yes";
             change_color();
             console.log("Kilklem se ", this.dataset.page_num)
@@ -43,18 +42,3 @@ function change_color(){
         }
     })
 }
-
-function clear_page_selection(){
-    document.querySelectorAll(".page_num").forEach(page => {
-        page.dataset.active = "no";
-    })
-}
-
-//function update_page(page_number){
-//    // Given page number send request to render with appropriate poststs
-//    fetch(`network/render_page/${page_number}`)
-//    //.then(response => response.json())
-//    //.then(result => {
-//     //   console.log(result)
-//    //})
-//}

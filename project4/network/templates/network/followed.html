@@ -5,20 +5,63 @@
 {% endblock %}
 
 {% block body %}
-    <h2>Followed posts</h2>
+<h2>Followed posts</h2>
+<div class="post_container">
     {% for post in posts %}
-        <div class="post_container">
-            <div class="post">
-                <a href="{% url 'profile_page' post.poster.id %}" class="profile_link"><h4>{{ post.poster.username }}</h4></a>
-                {% if request.user.id == post.poster.id %}
-                    <a href="#">Edit</a>
-                {% endif %}
-                <div class="post_content_container">
-                    {{ post.content }}
-                </div>
-                <span class="small_font">{{ post.creation_datetime }}</span>
-                Likes: {{ post.likes }}
+        <div class="post">
+            <a href="{% url 'profile_page' post.poster.id %}" class="profile_link"><h4>{{ post.poster.username }}</h4></a>
+            {% if request.user.id == post.poster.id %}
+                <a href="#">Edit</a>
+            {% endif %}
+            <div class="post_content_container">
+                {{ post.content }}
             </div>
+            <span class="small_font">{{ post.creation_datetime }}</span>
+            Likes: {{ post.likes }}
         </div>
-    {% endfor %}
+        {% endfor %}
+    <div class="center">
+        <div class="paginator">
+            {% if previous >= 0 %}
+                    <a href="{% url 'followed' previous %}">
+                        <div class="paginator_nav">
+                            Previous
+                        </div>
+                    </a>
+                {% else %}
+                    <div class="disabled">
+                        Previous
+                    </div>
+            {% endif %}
+            {% for i in num_posts %}
+                {% if i == page_number %}
+                    <a href="{% url 'followed' i %}">
+                        <div class="page_num" data-page_num="{{ i }}" data-active="yes">
+                            {{ i }}
+                        </div>
+                    </a>
+                {% else %}
+                    <a href="{% url 'followed' i %}">
+                        <div class="page_num" data-page_num="{{ i }}" data-active="no">
+                            {{ i }}
+                        </div>
+                    </a>
+                {% endif %}
+            {% endfor %}
+            {% if next < num_posts|length %}
+                <a href="{% url 'followed' next %}">
+                    <div class="paginator_nav">
+                        Next
+                    </div>
+                </a>
+            {% else %}
+                <div class="disabled">
+                    Next
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
 {% endblock %}
