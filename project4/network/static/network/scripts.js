@@ -37,11 +37,12 @@ document.addEventListener("DOMContentLoaded", function(){
                 post_text_content = post_content.innerHTML;
                 post_content.innerHTML = `<textarea cols="50" rows="5">${post_text_content}</textarea>`;
 
-
+                // Create cancel button
                 cancel_button = document.createElement("button");
                 cancel_button.className = "btn btn-primary small";
                 cancel_button.innerHTML = "Cancel";
 
+                // Create edit button
                 edit_button = document.createElement("button");
                 edit_button.className = "btn btn-primary small";
                 edit_button.innerHTML = "Edit";
@@ -55,10 +56,9 @@ document.addEventListener("DOMContentLoaded", function(){
                 edit_button.onclick = function() {
                     // Get text that is in the textarea
                     new_post_content = document.querySelector(`#p${edit_info.dataset.post_id}`).querySelector(".post_content_container").querySelector("textarea").value;
-                    console.log(new_post_content);
                     // Send a request to update post content
                     const csrftoken = getCookie('csrftoken');
-                    fetch(`network/edit_post/${edit_info.dataset.post_id}`, {
+                    fetch(`http://127.0.0.1:8000/network/edit_post/${edit_info.dataset.post_id}`, {
                         method: 'PUT',
                         headers: { "X-CSRFToken": csrftoken },
                         body: JSON.stringify({
@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function(){
                         }
                     })
                 }
-
+                // Add edit/cancel button to the dom
                 post_content.append(cancel_button, edit_button);
             }
 
