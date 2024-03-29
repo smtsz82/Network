@@ -22,9 +22,29 @@ document.addEventListener("DOMContentLoaded", function(){
         page.onclick = function() {
             this.dataset.active = "yes";
             change_color();
-            console.log("Kilklem se ", this.dataset.page_num)
         }
     })
+    // Configuration of like and unlike
+    like_buttons = document.querySelectorAll(".like_button");
+    like_buttons.forEach(lbutton => {
+        parent_div = lbutton.parentElement;
+        post_id = parent_div.id;
+        update_likes(parent_div, post_id);
+        lbutton.onclick = async function() {
+            // Get id of a post that given button belongs to
+            parent_div = this.parentElement;
+            post_id = this.parentElement.id;
+            action = "";
+            if (this.innerHTML === "👍"){
+                action = "like"
+            }
+            else{
+                action = "unlike"
+            }
+            await fetch(`http://127.0.0.1:8000/network/like/${action}/${post_id}`);
+            update_likes(parent_div, post_id);
+        }
+    });
     // Get all edit fields and give them event listeners
     edit_pages = document.querySelectorAll(".edit");
     edit_pages.forEach(edit => {
@@ -32,7 +52,6 @@ document.addEventListener("DOMContentLoaded", function(){
             if (this.dataset.is_edited == "no"){
                 edit_info = this;
                 this.dataset.is_edited = "yes";
-                console.log(this.dataset.post_id);
                 post_content = document.querySelector(`#p${this.dataset.post_id}`).querySelector(".post_content_container");
                 post_text_content = post_content.innerHTML;
                 post_content.innerHTML = `<textarea cols="50" rows="5">${post_text_content}</textarea>`;
@@ -67,8 +86,7 @@ document.addEventListener("DOMContentLoaded", function(){
                     })
                     .then(response => response.json())
                     .then(result => {
-                        console.log(result)
-                        // If everything went right display new post contnent
+                        // If everything went right display the post with new content
                         if(result.message == "success"){
                             edit_info.dataset.is_edited = "no";
                             post_content.innerHTML = new_post_content;
@@ -94,6 +112,22 @@ function change_color(){
         else{
             page.style.backgroundColor = "white";
             page.style.color = "#007bff";
+        }
+    })
+}
+
+function update_likes(parent_div, post_id){
+    fetch(`http://127.0.0.1:8000/network/like_info/${post_id}`)
+    .then(response => response.json())
+    .then(result => {
+        parent_div.querySelector(".like_count").innerHTML = `Likes: ${result.likes}`
+        if (result.action) {
+            if (result.action == "like"){
+                parent_div.querySelector(".like_button").innerHTML = "👍"
+            }
+            else{
+                parent_div.querySelector(".like_button").innerHTML = "👎"
+            }
         }
     })
 }

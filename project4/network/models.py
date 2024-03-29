@@ -6,6 +6,7 @@ class User(AbstractUser):
     follows = models.IntegerField(blank=True, null=True)
     following = models.IntegerField(blank=True, null=True)
     followed_users = models.CharField(max_length=10000, blank=True, null=True)
+    likes = models.CharField(max_length=10000, blank=True, null=True)
 
     def __str__(self):
         return f"User of name {self.username} follows {self.follows} people and is followed by {self.following}"

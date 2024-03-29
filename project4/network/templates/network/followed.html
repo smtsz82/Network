@@ -8,13 +8,16 @@
 <h2>Followed posts</h2>
 <div class="post_container">
     {% for post in posts %}
-        <div class="post">
+        <div class="post" id="p{{ post.id }}">
             <a href="{% url 'profile_page' post.poster.id %}" class="profile_link"><h4>{{ post.poster.username }}</h4></a>
             <div class="post_content_container">
                 {{ post.content }}
             </div>
             <span class="small_font">{{ post.creation_datetime }}</span>
-            Likes: {{ post.likes }}
+            <span class="like_count">Likes: {{ post.likes }}</span>
+            {% if request.user.is_authenticated %}
+                <button class="btn btn-primary like_button"></button>
+            {% endif %}
         </div>
         {% endfor %}
     <div class="center">

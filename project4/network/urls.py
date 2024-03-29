@@ -21,5 +21,9 @@ urlpatterns = [
     # route for updating post_content
     path("network/edit_post/<int:post_id>", views.edit_post, name="edit_post"),
     # action is either follow or unfollow
-    path("network/<str:follow_action>/<int:user_id>", views.follow, name="follow")
+    path("network/<str:follow_action>/<int:user_id>", views.follow, name="follow"),
+    # router for geting like info
+    path("network/like_info/<str:post_id>", views.get_like_info, name="get_like_info"),
+    # route for liking and unliking
+    path("network/like/<str:action>/<str:post_id>", views.like, name="like")
 ]

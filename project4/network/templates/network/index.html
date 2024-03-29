@@ -23,7 +23,10 @@
                     {{ post.content }}
                 </div>
                 <span class="small_font">{{ post.creation_datetime }}</span>
-                Likes: {{ post.likes }}
+                <span class="like_count">Likes: {{ post.likes }}</span>
+                {% if request.user.is_authenticated %}
+                    <button class="btn btn-primary like_button"></button>
+                {% endif %}
             </div>
         {% endfor %}
         <div class="center">

@@ -164,3 +164,35 @@ def edit_post(request, post_id):
     post.content = data["new_content"]
     post.save()
     return JsonResponse({"message": "success"})
+@login_required
+def like(request, action, post_id):
+    post_id = post_id.replace("p", "")
+    post = get_object_or_404(Post, id=post_id)
+    if not request.user.likes:
+        request.user.likes = ""
+    if action == "like":
+        post.likes += 1
+        request.user.likes += f"{post_id},"
+    else:
+        post.likes -= 1
+        new_likes = request.user.likes.split(",")
+        new_likes.remove(post_id)
+        request.user.likes = ",".join(new_likes) if new_likes else ""
+    post.save()
+    request.user.save()
+    return JsonResponse({"message":"success"},status=201)
+
+def get_like_info(request, post_id):
+    post_id = post_id.replace("p", "")
+    post = get_object_or_404(Post, id=post_id)
+    response = {"likes":post.likes}
+    if request.user.is_authenticated:
+        if not request.user.likes:
+            request.user.likes = ""
+        if post_id in request.user.likes.split(","):
+            response["action"] = "unlike"
+        else:
+            response["action"] = "like"
+    return JsonResponse(response)
+
+
