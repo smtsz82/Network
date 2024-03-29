@@ -18,6 +18,8 @@ urlpatterns = [
     # path("network/render_page/<int:page_number>", views.render_page, name="render_page"),
     # route for checking if logged in user follows a user with id of user_id
     path("network/get_user_info/<int:user_id>", views.get_user_info, name="get_user_info"),
+    # route for updating post_content
+    path("network/edit_post/<int:post_id>", views.edit_post, name="edit_post"),
     # action is either follow or unfollow
     path("network/<str:follow_action>/<int:user_id>", views.follow, name="follow")
 ]

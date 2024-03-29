@@ -152,4 +152,15 @@ def get_user_info(request, user_id):
         if User.objects.get(id=user_id).username in request.user.followed_users.split(","):
             response["message"] = "yes"
     return JsonResponse(response, status=201)
-
+@login_required
+def edit_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    # If user who is currently logged in is not the original poster of the post do not allow to edit post
+    if request.user.id != post.poster.id:
+        return JsonResponse({"message": "Action forbidden"})
+    # Load new_post content from the request
+    data = json.loads(request.body)
+    # Change post content to the new post content and save changes
+    post.content = data["new_content"]
+    post.save()
+    return JsonResponse({"message": "success"})

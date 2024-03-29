@@ -25,7 +25,62 @@ document.addEventListener("DOMContentLoaded", function(){
             console.log("Kilklem se ", this.dataset.page_num)
         }
     })
+    // Get all edit fields and give them event listeners
+    edit_pages = document.querySelectorAll(".edit");
+    edit_pages.forEach(edit => {
+        edit.onclick = function() {
+            if (this.dataset.is_edited == "no"){
+                edit_info = this;
+                this.dataset.is_edited = "yes";
+                console.log(this.dataset.post_id);
+                post_content = document.querySelector(`#p${this.dataset.post_id}`).querySelector(".post_content_container");
+                post_text_content = post_content.innerHTML;
+                post_content.innerHTML = `<textarea cols="50" rows="5">${post_text_content}</textarea>`;
 
+
+                cancel_button = document.createElement("button");
+                cancel_button.className = "btn btn-primary small";
+                cancel_button.innerHTML = "Cancel";
+
+                edit_button = document.createElement("button");
+                edit_button.className = "btn btn-primary small";
+                edit_button.innerHTML = "Edit";
+
+                // Cancel/Edit button functionality
+                cancel_button.onclick = function() {
+                    edit_info.dataset.is_edited = "no";
+                    post_content.innerHTML = post_text_content;
+                }
+
+                edit_button.onclick = function() {
+                    // Get text that is in the textarea
+                    new_post_content = document.querySelector(`#p${edit_info.dataset.post_id}`).querySelector(".post_content_container").querySelector("textarea").value;
+                    console.log(new_post_content);
+                    // Send a request to update post content
+                    const csrftoken = getCookie('csrftoken');
+                    fetch(`network/edit_post/${edit_info.dataset.post_id}`, {
+                        method: 'PUT',
+                        headers: { "X-CSRFToken": csrftoken },
+                        body: JSON.stringify({
+                            new_content: new_post_content
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        console.log(result)
+                        // If everything went right display new post contnent
+                        if(result.message == "success"){
+                            edit_info.dataset.is_edited = "no";
+                            post_content.innerHTML = new_post_content;
+                        }
+                    })
+                }
+
+                post_content.append(cancel_button, edit_button);
+            }
+
+        }
+    })
     change_color();
 })
 

@@ -92,3 +92,17 @@
     flex-flow: row-wrap;
     height: 30px;
 }
+
+.edit{
+    color: #007bff;
+}
+
+.edit:hover{
+    cursor: pointer;
+    text-decoration: underline 1px #007bff solid;
+}
+
+.small{
+    margin-top: 5px;
+    width: 50%;
+}
